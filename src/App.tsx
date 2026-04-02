@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Billing from './pages/Billing';
 import ProductManager from './pages/ProductManager';
+import ProductsShowcase from './pages/ProductsShowcase';
 import PurchaseBilling from './pages/PurchaseBilling';
 import PurchaseBillsList from './pages/PurchaseBillsList';
 
@@ -31,6 +32,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/products" element={<ProductManager />} />
+          <Route path="/products-showcase" element={<ProductsShowcase />} />
           <Route path="/billing" element={<Billing />} />
           <Route path="/purchase-billing" element={<PurchaseBilling />} />
           <Route path="/purchase-bills" element={<PurchaseBillsList />} />

@@ -34,6 +34,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             items: [
                 { name: 'Dashboard', path: '/', icon: LayoutDashboard },
                 { name: 'Products', path: '/products', icon: Package },
+                { name: 'Products Showcase', path: '/products-showcase', icon: Package },
                 { name: 'Customers', path: '/customers', icon: ShoppingCart },
                 { name: 'Vendors', path: '/vendors', icon: Truck },
             ]

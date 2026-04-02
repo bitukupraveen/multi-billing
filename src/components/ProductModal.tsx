@@ -22,7 +22,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
         quantity: 0,
         hsnCode: '',
         gstRate: 0,
-        status: 'active'
+        status: 'active',
+        flipkartUrl: '',
+        amazonUrl: '',
+        meeshoUrl: '',
+        websiteUrl: ''
     };
 
     const [formData, setFormData] = useState<Product>(initialState);
@@ -202,6 +206,52 @@ const ProductModal: React.FC<ProductModalProps> = ({ isOpen, onClose, onSave, pr
                                     </div>
 
                                     <div className="col-12">
+                                        <h6 className="fw-bold mt-3 mb-2 text-dark">External Links</h6>
+                                        <div className="row g-3">
+                                            <div className="col-md-6">
+                                                <label className="form-label text-muted small fw-bold">Flipkart URL</label>
+                                                <input
+                                                    name="flipkartUrl"
+                                                    value={formData.flipkartUrl || ''}
+                                                    onChange={handleChange}
+                                                    className="form-control"
+                                                    placeholder="https://flipkart.com/..."
+                                                />
+                                            </div>
+                                            <div className="col-md-6">
+                                                <label className="form-label text-muted small fw-bold">Amazon URL</label>
+                                                <input
+                                                    name="amazonUrl"
+                                                    value={formData.amazonUrl || ''}
+                                                    onChange={handleChange}
+                                                    className="form-control"
+                                                    placeholder="https://amazon.in/..."
+                                                />
+                                            </div>
+                                            <div className="col-md-6">
+                                                <label className="form-label text-muted small fw-bold">Meesho URL</label>
+                                                <input
+                                                    name="meeshoUrl"
+                                                    value={formData.meeshoUrl || ''}
+                                                    onChange={handleChange}
+                                                    className="form-control"
+                                                    placeholder="https://meesho.com/..."
+                                                />
+                                            </div>
+                                            <div className="col-md-6">
+                                                <label className="form-label text-muted small fw-bold">Website URL</label>
+                                                <input
+                                                    name="websiteUrl"
+                                                    value={formData.websiteUrl || ''}
+                                                    onChange={handleChange}
+                                                    className="form-control"
+                                                    placeholder="https://yourwebsite.com/..."
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="col-12 mt-4">
                                         <label className="form-label text-muted small fw-bold">Image URL</label>
                                         <input
                                             name="image"

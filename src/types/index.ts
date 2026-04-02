@@ -11,6 +11,10 @@ export interface Product {
     hsnCode?: string;
     gstRate: number; // 0, 5, 12, 18, 28
     status?: 'active' | 'inactive';
+    flipkartUrl?: string;
+    amazonUrl?: string;
+    meeshoUrl?: string;
+    websiteUrl?: string;
 }
 
 export interface Customer {
