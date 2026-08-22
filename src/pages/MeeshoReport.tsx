@@ -299,8 +299,8 @@ const MeeshoReport: React.FC = () => {
 
         const ws = XLSX.utils.json_to_sheet(exportData);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Meesho Orders");
-        XLSX.writeFile(wb, `Meesho_Orders_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+        XLSX.utils.book_append_sheet(wb, ws, "Meesho Order Payments");
+        XLSX.writeFile(wb, `Meesho_Order_Payments_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
     };
 
     const filteredOrders = useMemo(() => {
@@ -334,7 +334,7 @@ const MeeshoReport: React.FC = () => {
     return (
         <div className="container-fluid py-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
-                <h2 className="h3 mb-0 fw-bold text-gray-800">Meesho Order Report</h2>
+                <h2 className="h3 mb-0 fw-bold text-gray-800">Meesho Order Payments</h2>
                 <div className="d-flex gap-2">
                     <button
                         className="btn btn-outline-danger d-flex align-items-center gap-2"
@@ -348,8 +348,7 @@ const MeeshoReport: React.FC = () => {
                         className="btn btn-warning d-flex align-items-center gap-2"
                         onClick={handleAdd}
                     >
-                        {/* Note: Plus icon not imported, implementing as text or verify import. Importing Plus above. */}
-                        Add New Order
+                        Add New Payment
                     </button>
                     <button
                         className="btn btn-outline-primary d-flex align-items-center gap-2"
@@ -372,7 +371,7 @@ const MeeshoReport: React.FC = () => {
             </div>
 
             {/* Analysis Stats Cards */}
-            <div className="row g-4 mb-4">
+                <div className="row g-4 mb-4">
                 <div className="col-md-6 col-lg-3">
                     <div className="card border-0 shadow-sm bg-primary text-white overflow-hidden h-100">
                         <div className="card-body p-3 position-relative">
@@ -386,7 +385,7 @@ const MeeshoReport: React.FC = () => {
                     <div className="card border-0 shadow-sm bg-success text-white overflow-hidden h-100">
                         <div className="card-body p-3 position-relative">
                             <DollarSign className="position-absolute opacity-25" style={{ right: '10px', bottom: '10px' }} size={48} />
-                            <h6 className="text-uppercase small fw-bold opacity-75 mb-2">Total Settlement</h6>
+                            <h6 className="text-uppercase small fw-bold opacity-75 mb-2">Total Settlements</h6>
                             <h4 className="fw-bold mb-0">₹{metrics.totalSettlement.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h4>
                             <div className="small opacity-75 mt-1">{(metrics.totalSale ? (metrics.totalSettlement / metrics.totalSale * 100).toFixed(1) : 0)}% Realization</div>
                         </div>
@@ -417,7 +416,7 @@ const MeeshoReport: React.FC = () => {
                 <div className="card-body p-4">
                     <div className="row align-items-center">
                         <div className="col-md-6">
-                            <label className="d-block mb-3 fw-medium text-secondary">Upload Meesho Order Report Excel</label>
+                            <label className="d-block mb-3 fw-medium text-secondary">Upload Meesho Order Payments Excel</label>
                             <div className="input-group">
                                 <span className="input-group-text bg-white border-end-0">
                                     <Upload size={18} className="text-primary" />
@@ -476,7 +475,7 @@ const MeeshoReport: React.FC = () => {
                     )}
                     {saveSuccess && (
                         <div className="alert alert-success mt-3 d-flex align-items-center gap-2 border-0 shadow-sm">
-                            <CheckCircle size={18} /> Orders saved successfully!
+                            <CheckCircle size={18} /> Payments saved successfully!
                         </div>
                     )}
                 </div>
@@ -487,7 +486,7 @@ const MeeshoReport: React.FC = () => {
                 <div className="card-header bg-white py-3 border-0">
                     <div className="row align-items-center">
                         <div className="col">
-                            <h5 className="mb-0 fw-bold">Saved Order Records</h5>
+                            <h5 className="mb-0 fw-bold">Saved Order Payments</h5>
                         </div>
                         <div className="col-md-4">
                             <div className="input-group input-group-sm">
@@ -497,7 +496,7 @@ const MeeshoReport: React.FC = () => {
                                 <input
                                     type="text"
                                     className="form-control border-start-0 ps-0 shadow-none"
-                                    placeholder="Search Sub Order, SKU, Product..."
+                                    placeholder="Search Sub Order, Transaction, Product..."
                                     value={searchTerm}
                                     onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
                                 />

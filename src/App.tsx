@@ -17,6 +17,8 @@ import MeeshoSalesRepo from './pages/MeeshoSalesRepo';
 import MeeshoSalesReturn from './pages/MeeshoSalesReturn';
 import MeeshoDashboard from './pages/MeeshoDashboard';
 import MeeshoLiveOrders from './pages/MeeshoLiveOrders';
+import MeeshoTaxInvoice from './pages/MeeshoTaxInvoice';
+import MeeshoAdsCost from './pages/MeeshoAdsCost';
 import ProductPricing from './pages/ProductPricing';
 
 import ExpenseManager from './pages/ExpenseManager';
@@ -46,6 +48,8 @@ function App() {
           <Route path="/meesho-sales-return" element={<MeeshoSalesReturn />} />
           <Route path="/meesho-dashboard" element={<MeeshoDashboard />} />
           <Route path="/meesho-live-orders" element={<MeeshoLiveOrders />} />
+          <Route path="/meesho-tax-invoice" element={<MeeshoTaxInvoice />} />
+          <Route path="/meesho-ads-cost" element={<MeeshoAdsCost />} />
           <Route path="/product-pricing" element={<ProductPricing />} />
 
           <Route path="/expenses/manage" element={<ExpenseManager />} />

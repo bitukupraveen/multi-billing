@@ -340,7 +340,7 @@ const PurchaseBilling: React.FC = () => {
                                     onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                                 />
                                 {showSuggestions && (
-                                    <div className="position-absolute w-100 shadow rounded bg-white mt-1  overflow-auto" style={{ maxHeight: '200px', zIndex: 1021 }}>
+                                    <div className="position-absolute w-100 shadow rounded bg-white mt-1 overflow-auto" style={{ maxHeight: '200px', zIndex: 1021 }}>
                                         {vendorSuggestions.map(s => (
                                             <div
                                                 key={s.id}

@@ -55,12 +55,12 @@ const MeeshoDashboard: React.FC = () => {
         });
 
         salesReports.forEach(s => {
-            stats.grossSales += (s.totalInvoiceValue || 0);
-            stats.totalTax += (s.taxAmount || 0);
+            stats.grossSales += (s.total_invoice_value || 0);
+            stats.totalTax += (s.tax_amount || 0);
         });
 
         returnReports.forEach(r => {
-            stats.returnsValue += (r.totalInvoiceValue || 0);
+            stats.returnsValue += (r.total_invoice_value || 0);
             stats.returnCount++;
         });
 

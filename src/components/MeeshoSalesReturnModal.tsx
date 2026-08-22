@@ -26,11 +26,11 @@ const MeeshoSalesReturnModal: React.FC<MeeshoSalesReturnModalProps> = ({ isOpen,
         const newData = { ...formData, [field]: value };
 
         // Auto Calculations
-        if (['totalTaxableSaleValue', 'taxAmount', 'taxableShipping'].includes(field)) {
-            const taxableValue = field === 'totalTaxableSaleValue' ? Number(value) : (formData.totalTaxableSaleValue || 0);
-            const taxAmount = field === 'taxAmount' ? Number(value) : (formData.taxAmount || 0);
-            const taxableShipping = field === 'taxableShipping' ? Number(value) : (formData.taxableShipping || 0);
-            newData.totalInvoiceValue = Number((taxableValue + taxAmount + taxableShipping).toFixed(2));
+        if (['total_taxable_sale_value', 'tax_amount', 'taxable_shipping'].includes(field as string)) {
+            const taxableValue = field === 'total_taxable_sale_value' ? Number(value) : (formData.total_taxable_sale_value || 0);
+            const taxAmount = field === 'tax_amount' ? Number(value) : (formData.tax_amount || 0);
+            const taxableShipping = field === 'taxable_shipping' ? Number(value) : (formData.taxable_shipping || 0);
+            (newData as any).total_invoice_value = Number((taxableValue + taxAmount + taxableShipping).toFixed(2));
         }
 
         setFormData(newData);
@@ -76,40 +76,39 @@ const MeeshoSalesReturnModal: React.FC<MeeshoSalesReturnModalProps> = ({ isOpen,
                             {/* Identification */}
                             <div className="col-12"><SectionTitle title="Identification Details" /></div>
                             <div className="col-md-3">{renderInput("Identifier", "identifier")}</div>
-                            <div className="col-md-3">{renderInput("Supplier ID", "supplierId")}</div>
-                            <div className="col-md-3">{renderInput("Supplier Name", "supName")}</div>
+                            <div className="col-md-3">{renderInput("Supplier ID", "supplier_id")}</div>
+                            <div className="col-md-3">{renderInput("Supplier Name", "sup_name")}</div>
                             <div className="col-md-3">{renderInput("GSTIN", "gstin")}</div>
-                            <div className="col-md-3">{renderInput("Sub Order Num", "subOrderNum")}</div>
-                            <div className="col-md-3">{renderInput("Enrollment No", "enrollmentNo")}</div>
+                            <div className="col-md-3">{renderInput("Sub Order Num", "sub_order_num")}</div>
+                            <div className="col-md-3">{renderInput("Enrollment No", "enrollment_no")}</div>
 
                             {/* Order Details */}
                             <div className="col-12"><SectionTitle title="Order & Return Details" /></div>
-                            <div className="col-md-3">{renderInput("Order Date", "orderDate")}</div>
-                            <div className="col-md-3">{renderInput("Cancel/Return Date", "cancelReturnDate")}</div>
-                            <div className="col-md-3">{renderInput("HSN Code", "hsnCode")}</div>
+                            <div className="col-md-3">{renderInput("Order Date", "order_date")}</div>
+                            <div className="col-md-3">{renderInput("HSN Code", "hsn_code")}</div>
                             <div className="col-md-3">{renderInput("Quantity", "quantity", "number")}</div>
-                            <div className="col-md-3">{renderInput("GST Rate (%)", "gstRate", "number")}</div>
-                            <div className="col-md-3">{renderInput("End Customer State", "endCustomerStateNew")}</div>
+                            <div className="col-md-3">{renderInput("GST Rate (%)", "gst_rate", "number")}</div>
+                            <div className="col-md-3">{renderInput("End Customer State", "end_customer_state_new")}</div>
 
                             {/* Financials */}
                             <div className="col-12"><SectionTitle title="Financial Details" /></div>
-                            <div className="col-md-3">{renderInput("Taxable Sale Value", "totalTaxableSaleValue", "number", "₹")}</div>
-                            <div className="col-md-3">{renderInput("Tax Amount", "taxAmount", "number", "₹")}</div>
-                            <div className="col-md-3">{renderInput("Taxable Shipping", "taxableShipping", "number", "₹")}</div>
+                            <div className="col-md-3">{renderInput("Taxable Sale Value", "total_taxable_sale_value", "number", "₹")}</div>
+                            <div className="col-md-3">{renderInput("Tax Amount", "tax_amount", "number", "₹")}</div>
+                            <div className="col-md-3">{renderInput("Taxable Shipping", "taxable_shipping", "number", "₹")}</div>
                             <div className="col-md-3">
                                 <div className="mb-3">
                                     <label className="form-label small fw-bold text-success mb-1">Total Invoice Value (Auto)</label>
                                     <div className="input-group input-group-sm">
                                         <span className="input-group-text bg-success-subtle border-success-subtle text-success">₹</span>
-                                        <input type="number" className="form-control bg-success-subtle border-success-subtle" value={formData.totalInvoiceValue || 0} readOnly />
+                                        <input type="number" className="form-control bg-success-subtle border-success-subtle" value={(formData as any).total_invoice_value || 0} readOnly />
                                     </div>
                                 </div>
                             </div>
 
                             {/* Periodic Details */}
                             <div className="col-12"><SectionTitle title="Periodic Details" /></div>
-                            <div className="col-md-3">{renderInput("Financial Year", "financialYear")}</div>
-                            <div className="col-md-3">{renderInput("Month Number", "monthNumber", "number")}</div>
+                            <div className="col-md-3">{renderInput("Financial Year", "financial_year")}</div>
+                            <div className="col-md-3">{renderInput("Month Number", "month_number", "number")}</div>
                             <div className="col-md-4">{renderInput("Upload Date", "uploadDate")}</div>
                         </div>
                     </div>

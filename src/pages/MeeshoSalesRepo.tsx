@@ -4,6 +4,8 @@ import { Upload, AlertCircle, Save, CheckCircle, Loader, Eye, Edit2, Trash2, Dow
 import { useFirestore } from '../hooks/useFirestore';
 import type { MeeshoSalesRepoRecord } from '../types';
 import MeeshoSalesRepoModal from '../components/MeeshoSalesRepoModal';
+import MeeshoTaxInvoice from './MeeshoTaxInvoice';
+import MeeshoAdsCost from './MeeshoAdsCost';
 
 const MeeshoSalesRepo: React.FC = () => {
     const { data: savedReports, add, update, remove, loading: firestoreLoading } = useFirestore<MeeshoSalesRepoRecord>('meeshoSalesReports');
@@ -72,32 +74,40 @@ const MeeshoSalesRepo: React.FC = () => {
 
                 const report: Omit<MeeshoSalesRepoRecord, 'id'> = {
                     identifier: getVal(['identifier'])?.toString(),
-                    supName: getVal(['sup_name', 'supplier_name'])?.toString(),
+                    sup_name: getVal(['sup_name', 'supplier_name'])?.toString(),
                     gstin: getVal(['gstin'])?.toString(),
-                    subOrderNum: getVal(['sub_order_num', 'sub_order_number'])?.toString(),
-                    orderDate: getVal(['order_date'])?.toString(),
-                    hsnCode: getVal(['hsn_code', 'hsn'])?.toString(),
+                    sub_order_num: getVal(['sub_order_num', 'sub_order_number'])?.toString(),
+                    order_date: getVal(['order_date'])?.toString(),
+                    hsn_code: getVal(['hsn_code', 'hsn'])?.toString(),
                     quantity: Number(getVal(['quantity', 'qty'])) || 0,
-                    gstRate: Number(getVal(['gst_rate'])) || 0,
-                    totalTaxableSaleValue: Number(getVal(['total_taxable_sale_value', 'taxable_value'])) || 0,
-                    taxAmount: Number(getVal(['tax_amount'])) || 0,
-                    totalInvoiceValue: Number(getVal(['total_invoice_value', 'invoice_value'])) || 0,
-                    taxableShipping: Number(getVal(['taxable_shipping'])) || 0,
-                    endCustomerStateNew: getVal(['end_customer_state_new', 'customer_state'])?.toString(),
-                    enrollmentNo: getVal(['enrollment_no'])?.toString(),
-                    financialYear: getVal(['financial_year'])?.toString(),
-                    monthNumber: Number(getVal(['month_number'])) || 0,
-                    supplierId: getVal(['supplier_id'])?.toString(),
+                    gst_rate: Number(getVal(['gst_rate'])) || 0,
+                    total_taxable_sale_value: Number(getVal(['total_taxable_sale_value', 'taxable_value'])) || 0,
+                    tax_amount: Number(getVal(['tax_amount'])) || 0,
+                    total_invoice_value: Number(getVal(['total_invoice_value', 'invoice_value'])) || 0,
+                    taxable_shipping: Number(getVal(['taxable_shipping'])) || 0,
+                    end_customer_state_new: getVal(['end_customer_state_new', 'customer_state'])?.toString(),
+                    enrollment_no: getVal(['enrollment_no'])?.toString(),
+                    manifest_date: getVal(['manifest_date'])?.toString(),
+                    transaction_type: getVal(['transaction_type'])?.toString(),
+                    eco_tcs_gstin: getVal(['eco_tcs_gstin'])?.toString(),
+                    financial_year: getVal(['financial_year'])?.toString(),
+                    month_number: Number(getVal(['month_number'])) || 0,
+                    supplier_id: getVal(['supplier_id'])?.toString(),
                     uploadDate,
                     rawData: cleanRow
                 };
 
-                // Fallback calculations if missing in Excel
-                if (!report.totalInvoiceValue && report.totalTaxableSaleValue) {
-                    report.totalInvoiceValue = (report.totalTaxableSaleValue || 0) + (report.taxAmount || 0) + (report.taxableShipping || 0);
+                // Fallback calculations if missing in Excel (use snake_case fields)
+                if (!report.total_invoice_value && report.total_taxable_sale_value) {
+                    report.total_invoice_value = (report.total_taxable_sale_value || 0) + (report.tax_amount || 0) + (report.taxable_shipping || 0);
                 }
 
-                await add(report);
+                // Remove undefined/null fields to avoid Firestore rejecting the document
+                const sanitizedReport = Object.fromEntries(
+                    Object.entries(report).filter(([_, v]) => v !== undefined && v !== null)
+                );
+
+                await add(sanitizedReport as any);
             }
 
             setSaveSuccess(true);
@@ -165,18 +175,18 @@ const MeeshoSalesRepo: React.FC = () => {
     const filteredReports = savedReports.filter(report => {
         const searchLower = searchTerm.toLowerCase();
         return (
-            (report.subOrderNum || '').toLowerCase().includes(searchLower) ||
+            (report.sub_order_num || '').toLowerCase().includes(searchLower) ||
             (report.identifier || '').toLowerCase().includes(searchLower) ||
-            (report.supName || '').toLowerCase().includes(searchLower) ||
+            (report.sup_name || '').toLowerCase().includes(searchLower) ||
             (report.gstin || '').toLowerCase().includes(searchLower)
         );
     });
 
     const summaryStats = useMemo(() => {
         return filteredReports.reduce((acc, report) => {
-            acc.totalSales += (report.totalInvoiceValue || 0);
-            acc.totalTaxable += (report.totalTaxableSaleValue || 0);
-            acc.totalTax += (report.taxAmount || 0);
+            acc.totalSales += (report.total_invoice_value || 0);
+            acc.totalTaxable += (report.total_taxable_sale_value || 0);
+            acc.totalTax += (report.tax_amount || 0);
             return acc;
         }, { totalSales: 0, totalTaxable: 0, totalTax: 0 });
     }, [filteredReports]);
@@ -358,22 +368,22 @@ const MeeshoSalesRepo: React.FC = () => {
                                             />
                                         </td>
                                         <td>
-                                            <div className="fw-bold">{report.subOrderNum}</div>
-                                            <div className="small text-secondary">{report.identifier}</div>
-                                        </td>
-                                        <td>
-                                            <div className="small fw-medium">{report.supName}</div>
-                                            <div className="small text-secondary">GSTIN: {report.gstin}</div>
-                                        </td>
-                                        <td>
-                                            <div className="small">Total: ₹{report.totalInvoiceValue?.toFixed(2)}</div>
-                                            <div className="small text-secondary">Taxable: ₹{report.totalTaxableSaleValue?.toFixed(2)}</div>
-                                            <div className="small text-secondary">Tax: ₹{report.taxAmount?.toFixed(2)}</div>
-                                        </td>
-                                        <td>
-                                            <div className="small">{report.orderDate}</div>
-                                            <div className="small text-secondary">FY: {report.financialYear}</div>
-                                        </td>
+                                                    <div className="fw-bold">{report.sub_order_num}</div>
+                                                    <div className="small text-secondary">{report.identifier}</div>
+                                                </td>
+                                                <td>
+                                                    <div className="small fw-medium">{report.sup_name}</div>
+                                                    <div className="small text-secondary">GSTIN: {report.gstin}</div>
+                                                </td>
+                                                <td>
+                                                    <div className="small">Total: ₹{(report.total_invoice_value || 0).toFixed(2)}</div>
+                                                    <div className="small text-secondary">Taxable: ₹{(report.total_taxable_sale_value || 0).toFixed(2)}</div>
+                                                    <div className="small text-secondary">Tax: ₹{(report.tax_amount || 0).toFixed(2)}</div>
+                                                </td>
+                                                <td>
+                                                    <div className="small">{report.order_date}</div>
+                                                    <div className="small text-secondary">FY: {report.financial_year}</div>
+                                                </td>
                                         <td className="text-end pe-4">
                                             <div className="d-flex justify-content-end gap-1">
                                                 <button className="btn btn-sm btn-icon btn-light" onClick={() => handleViewReport(report)} title="View"><Eye size={16} className="text-primary" /></button>
@@ -452,6 +462,9 @@ const MeeshoSalesRepo: React.FC = () => {
                 onSave={handleSaveReport}
                 mode={modalMode}
             />
+
+            {/* Embedded Meesho Tax Invoice component (Type, Order, Date, Suborder No., Product Description, HSN, Invoice No.) */}
+
         </div>
     );
 };

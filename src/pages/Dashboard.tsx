@@ -215,8 +215,8 @@ const Dashboard: React.FC = () => {
         });
 
         meeshoSales.forEach(s => {
-            financial.verifiedSales += (s.totalInvoiceValue || 0);
-            financial.gstLiability += (s.taxAmount || 0);
+            financial.verifiedSales += (s.total_invoice_value || 0);
+            financial.gstLiability += (s.tax_amount || 0);
         });
 
         flipkartCashback.forEach(c => {

@@ -399,47 +399,51 @@ export interface FlipkartCashBackReportRecord {
 export interface MeeshoSalesRepoRecord {
     id?: string;
     identifier?: string;
-    supName?: string;
+    sup_name?: string;
     gstin?: string;
-    subOrderNum?: string;
-    orderDate?: string;
-    hsnCode?: string;
+    sub_order_num?: string;
+    order_date?: string;
+    hsn_code?: string;
     quantity?: number;
-    gstRate?: number;
-    totalTaxableSaleValue?: number;
-    taxAmount?: number;
-    totalInvoiceValue?: number;
-    taxableShipping?: number;
-    endCustomerStateNew?: string;
-    enrollmentNo?: string;
-    financialYear?: string;
-    monthNumber?: number;
-    supplierId?: string;
-    uploadDate: string;
+    gst_rate?: number;
+    total_taxable_sale_value?: number;
+    tax_amount?: number;
+    total_invoice_value?: number;
+    taxable_shipping?: number;
+    end_customer_state_new?: string;
+    enrollment_no?: string;
+    
+    manifest_date?: string;
+    transaction_type?: string;
+    eco_tcs_gstin?: string;
+    financial_year?: string;
+    month_number?: number;
+    supplier_id?: string;
+    uploadDate?: string;
     rawData?: Record<string, any>;
 }
 
 export interface MeeshoSalesReturnRecord {
     id?: string;
     identifier?: string;
-    supName?: string;
+    sup_name?: string;
     gstin?: string;
-    subOrderNum?: string;
-    orderDate?: string;
-    cancelReturnDate?: string;
-    hsnCode?: string;
+    sub_order_num?: string;
+    order_date?: string;
+    
+    hsn_code?: string;
     quantity?: number;
-    gstRate?: number;
-    totalTaxableSaleValue?: number;
-    taxAmount?: number;
-    totalInvoiceValue?: number;
-    taxableShipping?: number;
-    endCustomerStateNew?: string;
-    enrollmentNo?: string;
-    financialYear?: string;
-    monthNumber?: number;
-    supplierId?: string;
-    uploadDate: string;
+    gst_rate?: number;
+    total_taxable_sale_value?: number;
+    tax_amount?: number;
+    total_invoice_value?: number;
+    taxable_shipping?: number;
+    end_customer_state_new?: string;
+    enrollment_no?: string;
+    financial_year?: string;
+    month_number?: number;
+    supplier_id?: string;
+    uploadDate?: string;
     rawData?: Record<string, any>;
 }
 
@@ -453,5 +457,32 @@ export interface MeeshoLiveOrder {
     quantity: number;
     dispatchDate: string; // Dispatch Date/SLA
     uploadDate: string;
+    rawData?: Record<string, any>;
+}
+
+export interface MeeshoTaxInvoiceRecord {
+    id?: string;
+    type?: string; // e.g., SALE / RETURN
+    order?: string; // Order id / number
+    date?: string; // Order / Invoice date
+    subOrderNo?: string;
+    productDescription?: string;
+    hsn?: string;
+    invoiceNo?: string;
+    uploadDate?: string;
+    rawData?: Record<string, any>;
+}
+
+export interface MeeshoAdsCostRecord {
+    id?: string;
+    deductionDuration?: string; // e.g., '2026-01'
+    deductionDate?: string; // specific date
+    campaignId?: string;
+    adCost?: number;
+    creditsWaiversDiscounts?: number;
+    adCostInclCredits?: number;
+    gst?: number;
+    totalAdsCost?: number;
+    uploadDate?: string;
     rawData?: Record<string, any>;
 }
