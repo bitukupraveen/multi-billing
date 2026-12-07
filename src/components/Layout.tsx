@@ -64,6 +64,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             items: [
                 { name: 'Flipkart Dashboard', path: '/flipkart-dashboard', icon: LayoutDashboard },
                 { name: 'Flipkart Report', path: '/flipkart-report', icon: FileSpreadsheet },
+                { name: 'Flipkart Live Orders', path: '/flipkart-live-orders', icon: FileSpreadsheet },
                 { name: 'Flipkart GST Report', path: '/flipkart-gst-report', icon: FileSpreadsheet },
                 { name: 'Cash Back Report', path: '/flipkart-cashback-report', icon: FileSpreadsheet },
             ]

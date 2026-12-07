@@ -19,6 +19,7 @@ import type {
     MeeshoOrder,
     FlipkartGSTReportRecord,
     FlipkartCashBackReportRecord,
+    FlipkartLiveOrder,
     MeeshoSalesRepoRecord,
     MeeshoSalesReturnRecord,
     Product
@@ -29,6 +30,7 @@ const LOSS_PER_RETURN = 200; // Shipping + Packaging + Damage estimate
 
 const Dashboard: React.FC = () => {
     const { data: flipkartOrders, loading: flipkartLoading } = useFirestore<FlipkartOrder>('flipkartOrders');
+    const { data: flipkartLiveOrders, loading: flipkartLiveOrdersLoading } = useFirestore<FlipkartLiveOrder>('flipkartLiveOrders');
     const { data: meeshoOrders, loading: meeshoLoading } = useFirestore<MeeshoOrder>('meeshoOrders');
     const { data: products, loading: productsLoading } = useFirestore<Product>('products');
 
@@ -38,10 +40,10 @@ const Dashboard: React.FC = () => {
     const { data: meeshoSales, loading: meeshoSalesLoading } = useFirestore<MeeshoSalesRepoRecord>('meeshoSalesReports');
     const { data: meeshoReturns, loading: meeshoReturnsLoading } = useFirestore<MeeshoSalesReturnRecord>('meeshoSalesReturnReports');
 
-    const loading = flipkartLoading || meeshoLoading || flipkartGstLoading || flipkartCashbackLoading || meeshoSalesLoading || meeshoReturnsLoading || productsLoading;
+    const loading = flipkartLoading || flipkartLiveOrdersLoading || meeshoLoading || flipkartGstLoading || flipkartCashbackLoading || meeshoSalesLoading || meeshoReturnsLoading || productsLoading;
 
     const stats = useMemo(() => {
-        if (!flipkartOrders.length && !meeshoOrders.length && !loading) return null;
+        if (!flipkartOrders.length && !flipkartLiveOrders.length && !meeshoOrders.length && !loading) return null;
 
         const initStats = () => ({
             sales: 0,
@@ -247,7 +249,7 @@ const Dashboard: React.FC = () => {
             LOSS_PER_RETURN
         };
 
-    }, [flipkartOrders, meeshoOrders, flipkartGst, flipkartCashback, meeshoSales, meeshoReturns, loading]);
+    }, [flipkartOrders, flipkartLiveOrders, meeshoOrders, flipkartGst, flipkartCashback, meeshoSales, meeshoReturns, loading]);
 
     if (loading) {
         return (
@@ -333,6 +335,25 @@ const Dashboard: React.FC = () => {
                 </div>
                 <div className="col-lg-3 col-md-6">
                     <MetricCard title="Bank Settlement" value={stats.overall.settlement} icon={Landmark} gradient="gradient-info" subValue={`Cash Flow Recovery: ${((stats.overall.settlement / (stats.overall.sales || 1)) * 100).toFixed(0)}%`} />
+                </div>
+            </div>
+
+            <div className="row g-3 mb-5">
+                <div className="col-12">
+                    <Link to="/flipkart-live-orders" className="card border-0 shadow-sm text-decoration-none text-dark">
+                        <div className="card-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                            <div className="d-flex align-items-center gap-3">
+                                <div className="bg-primary bg-opacity-10 text-primary rounded d-flex align-items-center justify-content-center" style={{ width: 44, height: 44 }}>
+                                    <Package size={22} />
+                                </div>
+                                <div>
+                                    <h6 className="fw-bold mb-1">Flipkart Live Orders</h6>
+                                    <div className="small text-secondary">{flipkartLiveOrders.length} shipment records · {flipkartLiveOrders.reduce((sum, order) => sum + (order.quantity || 0), 0)} units</div>
+                                </div>
+                            </div>
+                            <span className="btn btn-outline-primary btn-sm align-self-start align-self-sm-center">Open live orders</span>
+                        </div>
+                    </Link>
                 </div>
             </div>
 

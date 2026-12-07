@@ -5,6 +5,7 @@ import { useFirestore } from '../hooks/useFirestore';
 import type { FlipkartOrder, FlipkartGSTReportRecord } from '../types';
 import FlipkartOrderModal from '../components/FlipkartOrderModal';
 import FlipkartReconciliationModal from '../components/FlipkartReconciliationModal';
+import { syncFlipkartOrders } from '../api/flipkartApi';
 
 const FlipkartReport: React.FC = () => {
     const { data: savedOrders, add, update, remove, loading: firestoreLoading } = useFirestore<FlipkartOrder>('flipkartOrders');
@@ -30,6 +31,32 @@ const FlipkartReport: React.FC = () => {
 
     // Reconciliation Modal State
     const [reconciliationModalOpen, setReconciliationModalOpen] = useState(false);
+    const [syncingFromApi, setSyncingFromApi] = useState(false);
+
+    const handleSyncFromApi = async () => {
+        setSyncingFromApi(true);
+        setError(null);
+        setSaveSuccess(false);
+
+        try {
+            const existingItemIds = new Set(savedOrders.map(order => order.orderItemId).filter(Boolean));
+            const result = await syncFlipkartOrders();
+            const importedItemIds = new Set<string>();
+            const newOrders = result.orders.filter(order => {
+                const itemId = order.orderItemId;
+                if (!itemId || existingItemIds.has(itemId) || importedItemIds.has(itemId)) return false;
+                importedItemIds.add(itemId);
+                return true;
+            });
+
+            await Promise.all(newOrders.map(order => add(order)));
+            setSaveSuccess(true);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to sync Flipkart orders from the Seller API.');
+        } finally {
+            setSyncingFromApi(false);
+        }
+    };
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -444,6 +471,14 @@ const FlipkartReport: React.FC = () => {
                     >
                         <FileText size={18} />
                         Reconcile Reports
+                    </button>
+                    <button
+                        className="btn btn-primary d-flex align-items-center gap-2"
+                        onClick={handleSyncFromApi}
+                        disabled={syncingFromApi || saving}
+                    >
+                        <RefreshCcw size={18} className={syncingFromApi ? 'animate-spin' : ''} />
+                        {syncingFromApi ? 'Syncing...' : 'Sync Seller API'}
                     </button>
                     <button
                         className="btn btn-outline-success d-flex align-items-center gap-2"

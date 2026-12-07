@@ -460,6 +460,48 @@ export interface MeeshoLiveOrder {
     rawData?: Record<string, any>;
 }
 
+export interface FlipkartLiveOrder {
+    id?: string;
+    orderedOn?: string;
+    shipmentId?: string;
+    orderItemId?: string;
+    orderId?: string;
+    hsnCode?: string;
+    orderState?: string;
+    orderType?: string;
+    fsn?: string;
+    sku?: string;
+    product?: string;
+    invoiceNo?: string;
+    cgst?: number;
+    igst?: number;
+    sgst?: number;
+    invoiceDate?: string;
+    invoiceAmount?: number;
+    sellingPricePerItem?: number;
+    shippingAndHandlingCharges?: number;
+    quantity?: number;
+    priceIncludingFkmpContributionAndSubsidy?: number;
+    buyerName?: string;
+    shipToName?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    state?: string;
+    pinCode?: string;
+    dispatchAfterDate?: string;
+    dispatchByDate?: string;
+    formRequirement?: string;
+    trackingId?: string;
+    packageLengthCm?: number;
+    packageBreadthCm?: number;
+    packageHeightCm?: number;
+    packageWeightKg?: number;
+    readyToMake?: string;
+    uploadDate: string;
+    rawData?: Record<string, unknown>;
+}
+
 export interface MeeshoTaxInvoiceRecord {
     id?: string;
     type?: string; // e.g., SALE / RETURN

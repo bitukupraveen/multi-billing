@@ -4,11 +4,6 @@ import axios from 'axios';
 const FLIPKART_API_BASE = 'https://api.flipkart.net/sellers';
 const FLIPKART_OAUTH_URL = 'https://api.flipkart.net/oauth-service/oauth/token';
 
-const CREDENTIALS = {
-    appId: '457886bba9013a651b115905050b696045ab',
-    appSecret: '28c00c1ad811f98eff75db3012f5e3ac3'
-};
-
 let cachedToken: { accessToken: string; expiresAt: number } | null = null;
 
 async function getAccessToken() {
@@ -17,8 +12,18 @@ async function getAccessToken() {
     }
 
     try {
+        const appId = process.env.FLIPKART_APP_ID;
+        const appSecret = process.env.FLIPKART_APP_SECRET;
+
+        if (!appId || !appSecret) {
+            throw new functions.https.HttpsError(
+                'failed-precondition',
+                'Flipkart credentials are not configured on the server.'
+            );
+        }
+
         console.log('Fetching Flipkart Access Token (v3)...');
-        const authHeader = Buffer.from(`${CREDENTIALS.appId}:${CREDENTIALS.appSecret}`).toString('base64');
+        const authHeader = Buffer.from(`${appId}:${appSecret}`).toString('base64');
 
         const response = await axios.get(FLIPKART_OAUTH_URL, {
             params: {
@@ -38,6 +43,8 @@ async function getAccessToken() {
 
         return access_token;
     } catch (error: any) {
+        if (error instanceof functions.https.HttpsError) throw error;
+
         const errorData = error.response?.data;
         console.error('Flipkart Auth Error (v3):', JSON.stringify(errorData || error.message));
 
@@ -57,21 +64,30 @@ export const syncFlipkartOrders = functions.https.onCall(async (data, context) =
         console.log(`Syncing Flipkart orders from ${fromDate}...`);
 
         const fetchShipments = async (type: string, states: string[]) => {
+            const shipments: any[] = [];
+            let nextPageToken: string | undefined;
+
             try {
-                const response = await axios.post(`${FLIPKART_API_BASE}/v3/shipments/filter`, {
-                    type,
-                    filter: {
-                        states,
-                        orderDate: { from: fromDate, to: toDate }
-                    },
-                    pagination: { pageSize: 50 }
-                }, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-                return response.data.shipments || [];
+                do {
+                    const response = await axios.post(`${FLIPKART_API_BASE}/v3/shipments/filter`, {
+                        type,
+                        filter: {
+                            states,
+                            orderDate: { from: fromDate, to: toDate }
+                        },
+                        pagination: { pageSize: 50, ...(nextPageToken ? { pageToken: nextPageToken } : {}) }
+                    }, {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    shipments.push(...(response.data.shipments || []));
+                    nextPageToken = response.data.nextPageToken;
+                } while (nextPageToken);
+
+                return shipments;
             } catch (err: any) {
                 console.error(`Flipkart ${type} Fetch Error:`, JSON.stringify(err.response?.data || err.message));
                 throw err;
@@ -92,12 +108,16 @@ export const syncFlipkartOrders = functions.https.onCall(async (data, context) =
                 channel: 'Flipkart',
                 orderId: ship.orderId,
                 orderItemId: ship.orderItems?.[0]?.orderItemId || ship.orderId,
-                dispatchedDate: ship.dispatchByDate || ship.orderDate,
-                sku: ship.orderItems?.[0]?.sku || ship.orderId,
+                orderDate: ship.orderDate,
+                dispatchDate: ship.dispatchByDate,
+                sellerSku: ship.orderItems?.[0]?.sku || '',
                 quantity: ship.orderItems?.[0]?.quantity || 1,
                 paymentMode: ship.payment?.type === 'PREPAID' ? 'Prepaid' : 'Postpaid',
                 deliveryStatus: mapStatus(ship.status),
+                orderStatus: ship.status,
+                saleAmount: ship.payment?.totalAmount || 0,
                 sellerPrice: ship.payment?.totalAmount || 0,
+                uploadDate: new Date().toISOString(),
                 profitLoss: 0,
                 bankSettlement: 0
             }))

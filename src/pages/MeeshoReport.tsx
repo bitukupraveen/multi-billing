@@ -320,7 +320,9 @@ const MeeshoReport: React.FC = () => {
     const metrics = useMemo(() => {
         return filteredOrders.reduce((acc, order) => ({
             totalSale: acc.totalSale + (order.totalSaleAmount || 0),
-            totalSettlement: acc.totalSettlement + (order.finalSettlementAmount || 0),
+            totalSettlement: acc.totalSettlement + (Number(order.finalSettlementAmount) || 0),
+            deliveredSettlement: acc.deliveredSettlement + (order.liveOrderStatus?.toLowerCase().includes('delivered') ? (Number(order.finalSettlementAmount) || 0) : 0),
+            returnSettlement: acc.returnSettlement + (order.liveOrderStatus?.toLowerCase().includes('return') ? (Number(order.finalSettlementAmount) || 0) : 0),
             totalCommission: acc.totalCommission + (order.meeshoCommission || 0),
             totalDeductions: acc.totalDeductions +
                 (order.fixedFeeDeduction || 0) +
@@ -328,7 +330,7 @@ const MeeshoReport: React.FC = () => {
                 (order.returnShippingCharge || 0) +
                 (order.shippingCharge || 0),
             totalTaxes: acc.totalTaxes + (order.tcs || 0) + (order.tds || 0)
-        }), { totalSale: 0, totalSettlement: 0, totalCommission: 0, totalDeductions: 0, totalTaxes: 0 });
+        }), { totalSale: 0, totalSettlement: 0, deliveredSettlement: 0, returnSettlement: 0, totalCommission: 0, totalDeductions: 0, totalTaxes: 0 });
     }, [filteredOrders]);
 
     return (
@@ -388,6 +390,24 @@ const MeeshoReport: React.FC = () => {
                             <h6 className="text-uppercase small fw-bold opacity-75 mb-2">Total Settlements</h6>
                             <h4 className="fw-bold mb-0">₹{metrics.totalSettlement.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h4>
                             <div className="small opacity-75 mt-1">{(metrics.totalSale ? (metrics.totalSettlement / metrics.totalSale * 100).toFixed(1) : 0)}% Realization</div>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-6 col-lg-3">
+                    <div className="card border-0 shadow-sm bg-info text-white overflow-hidden h-100">
+                        <div className="card-body p-3 position-relative">
+                            <CheckCircle className="position-absolute opacity-25" style={{ right: '10px', bottom: '10px' }} size={48} />
+                            <h6 className="text-uppercase small fw-bold opacity-75 mb-2">Delivered Settlement</h6>
+                            <h4 className="fw-bold mb-0">₹{metrics.deliveredSettlement.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-6 col-lg-3">
+                    <div className="card border-0 shadow-sm bg-warning text-dark overflow-hidden h-100">
+                        <div className="card-body p-3 position-relative">
+                            <AlertCircle className="position-absolute opacity-25" style={{ right: '10px', bottom: '10px' }} size={48} />
+                            <h6 className="text-uppercase small fw-bold opacity-75 mb-2">Return Settlement</h6>
+                            <h4 className="fw-bold mb-0">₹{metrics.returnSettlement.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h4>
                         </div>
                     </div>
                 </div>

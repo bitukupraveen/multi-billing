@@ -12,6 +12,7 @@ import FlipkartReport from './pages/FlipkartReport';
 import FlipkartGSTReport from './pages/FlipkartGSTReport';
 import FlipkartCashBackReport from './pages/FlipkartCashBackReport';
 import FlipkartDashboard from './pages/FlipkartDashboard';
+import FlipkartLiveOrders from './pages/FlipkartLiveOrders';
 import MeeshoReport from './pages/MeeshoReport';
 import MeeshoSalesRepo from './pages/MeeshoSalesRepo';
 import MeeshoSalesReturn from './pages/MeeshoSalesReturn';
@@ -43,6 +44,7 @@ function App() {
           <Route path="/flipkart-gst-report" element={<FlipkartGSTReport />} />
           <Route path="/flipkart-cashback-report" element={<FlipkartCashBackReport />} />
           <Route path="/flipkart-dashboard" element={<FlipkartDashboard />} />
+          <Route path="/flipkart-live-orders" element={<FlipkartLiveOrders />} />
           <Route path="/meesho-report" element={<MeeshoReport />} />
           <Route path="/meesho-sales-report" element={<MeeshoSalesRepo />} />
           <Route path="/meesho-sales-return" element={<MeeshoSalesReturn />} />

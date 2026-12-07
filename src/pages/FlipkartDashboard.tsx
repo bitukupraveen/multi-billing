@@ -16,7 +16,7 @@ import {
 
 
 import { useFirestore } from '../hooks/useFirestore';
-import type { FlipkartOrder, FlipkartGSTReportRecord, FlipkartCashBackReportRecord, Product } from '../types';
+import type { FlipkartOrder, FlipkartGSTReportRecord, FlipkartCashBackReportRecord, FlipkartLiveOrder, Product } from '../types';
 
 const LOSS_PER_RETURN = 200;
 
@@ -27,12 +27,13 @@ const FlipkartDashboard: React.FC = () => {
     const { data: orders, loading: ordersLoading } = useFirestore<FlipkartOrder>('flipkartOrders');
     const { data: gstReports, loading: gstLoading } = useFirestore<FlipkartGSTReportRecord>('flipkartGstReports');
     const { data: cashBackReports, loading: cashBackLoading } = useFirestore<FlipkartCashBackReportRecord>('flipkartCashBackReports');
+    const { data: liveOrders, loading: liveOrdersLoading } = useFirestore<FlipkartLiveOrder>('flipkartLiveOrders');
     const { data: products, loading: productsLoading } = useFirestore<Product>('products');
 
-    const loading = ordersLoading || gstLoading || cashBackLoading || productsLoading;
+    const loading = ordersLoading || gstLoading || cashBackLoading || liveOrdersLoading || productsLoading;
 
     const analysis = useMemo(() => {
-        if (!orders.length && !gstReports.length && !cashBackReports.length && !loading) return null;
+        if (!orders.length && !gstReports.length && !cashBackReports.length && !liveOrders.length && !loading) return null;
 
         const stats = {
             totalSales: 0,
@@ -44,6 +45,7 @@ const FlipkartDashboard: React.FC = () => {
             orderCount: orders.length,
             gstReportCount: gstReports.length,
             cashbackCount: cashBackReports.length,
+            liveOrderCount: liveOrders.length,
             // Gap Analysis
             orderSalesTotal: 0,
             gstInvoiceTotal: 0,
@@ -140,7 +142,26 @@ const FlipkartDashboard: React.FC = () => {
         stats.settlementGap = Math.max(0, stats.totalSales - stats.bankSettlement);
 
         return stats;
-    }, [orders, gstReports, cashBackReports, loading]);
+    }, [orders, gstReports, cashBackReports, liveOrders, loading]);
+
+    const liveQuantityBySku = useMemo(() => {
+        const quantities = new Map<string, { sku: string; product: string; quantity: number; orderLines: number }>();
+        liveOrders.forEach(order => {
+            const sku = order.sku?.trim();
+            if (!sku) return;
+            const entry = quantities.get(sku.toLowerCase()) || {
+                sku,
+                product: order.product || '',
+                quantity: 0,
+                orderLines: 0
+            };
+            entry.quantity += order.quantity || 0;
+            entry.orderLines += 1;
+            if (!entry.product && order.product) entry.product = order.product;
+            quantities.set(sku.toLowerCase(), entry);
+        });
+        return Array.from(quantities.values()).sort((a, b) => b.quantity - a.quantity || a.sku.localeCompare(b.sku));
+    }, [liveOrders]);
 
     if (loading) {
         return (
@@ -355,6 +376,49 @@ const FlipkartDashboard: React.FC = () => {
             </div>
 
             <div className="row g-4">
+                <div className="col-12">
+                    <div className="card dashboard-card border-0 shadow-sm overflow-hidden">
+                        <div className="card-header bg-white border-0 p-4 pb-0 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                            <div>
+                                <h5 className="fw-bold mb-1 d-flex align-items-center gap-2">
+                                    <ShoppingBag size={20} className="text-primary" />
+                                    Live Order Quantity by SKU
+                                </h5>
+                                <div className="small text-secondary">Units aggregated from Flipkart Live Orders</div>
+                            </div>
+                            <button className="btn btn-sm btn-outline-primary" onClick={() => navigate('/flipkart-live-orders')}>
+                                View Live Orders
+                            </button>
+                        </div>
+                        <div className="card-body p-4">
+                            <div className="table-responsive">
+                                <table className="table table-hover align-middle mb-0">
+                                    <thead className="small text-uppercase text-muted fw-bold">
+                                        <tr>
+                                            <th>SKU</th>
+                                            <th>Product</th>
+                                            <th className="text-center">Order Lines</th>
+                                            <th className="text-end">Total Quantity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {liveQuantityBySku.length ? liveQuantityBySku.map(item => (
+                                            <tr key={item.sku.toLowerCase()}>
+                                                <td className="fw-bold">{item.sku}</td>
+                                                <td>{item.product || '—'}</td>
+                                                <td className="text-center">{item.orderLines}</td>
+                                                <td className="text-end fw-bold text-primary">{item.quantity.toLocaleString('en-IN')}</td>
+                                            </tr>
+                                        )) : (
+                                            <tr><td colSpan={4} className="text-center py-4 text-secondary">No SKU quantities found in live orders.</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Return Analysis Section */}
                 <div className="col-xl-4">
                     <div className="card dashboard-card border-0 shadow-sm h-100 glass-card">
@@ -403,6 +467,7 @@ const FlipkartDashboard: React.FC = () => {
                             <div className="row g-3">
                                 {[
                                     { name: 'Order Report', icon: FileSpreadsheet, path: '/flipkart-report', color: 'primary', count: analysis.orderCount },
+                                    { name: 'Live Orders', icon: ShoppingBag, path: '/flipkart-live-orders', color: 'info', count: analysis.liveOrderCount },
                                     { name: 'GST Report', icon: TrendingUp, path: '/flipkart-gst-report', color: 'indigo', count: analysis.gstReportCount },
                                     { name: 'Cashback Report', icon: DollarSign, path: '/flipkart-cashback-report', color: 'success', count: analysis.cashbackCount }
                                 ].map((report, idx) => (
